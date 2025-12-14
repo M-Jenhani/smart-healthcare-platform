@@ -1,0 +1,36 @@
+# GraphQL Schema - Appointment Service
+# Demonstrates: Queries and Mutations
+
+type Query {
+  appointments: [AppointmentType!]!
+  doctors: [DoctorType!]!
+}
+
+type Mutation {
+  bookAppointment(input: BookAppointmentInput!): AppointmentType!
+}
+
+type AppointmentType {
+  id: Int!
+  patientId: Int!
+  doctorId: Int!
+  appointmentDate: String!
+  appointmentTime: String!
+  reason: String
+  status: String!
+}
+
+type DoctorType {
+  id: Int!
+  firstName: String!
+  lastName: String!
+  specialization: String!
+}
+
+input BookAppointmentInput {
+  patientId: Int!
+  doctorId: Int!
+  appointmentDate: String!
+  appointmentTime: String!
+  reason: String!
+}

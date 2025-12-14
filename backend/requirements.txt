@@ -1,0 +1,32 @@
+# Smart Healthcare Platform - Backend Requirements
+# Install all dependencies for local development
+
+# Web Frameworks
+Flask==3.0.0
+flask-cors==4.0.0
+flask-swagger-ui==4.11.1
+
+# SOAP
+spyne==2.14.0
+lxml==4.9.3
+
+# GraphQL
+strawberry-graphql[flask]==0.216.0
+
+# gRPC
+grpcio==1.60.0
+grpcio-tools==1.60.0
+
+# Database
+SQLAlchemy==2.0.23
+psycopg2-binary==2.9.9
+
+# HTTP Client
+requests==2.31.0
+
+# Environment
+python-dotenv==1.0.0
+
+# Development
+pytest==7.4.3
+pytest-cov==4.1.0

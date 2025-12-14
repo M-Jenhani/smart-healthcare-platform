@@ -1,0 +1,179 @@
+openapi: 3.0.0
+info:
+  title: Patient Service - REST API
+  description: Simple REST API demonstrating CRUD operations
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8001
+    description: Patient Service
+
+paths:
+  /api/patients:
+    get:
+      summary: Get all patients
+      responses:
+        '200':
+          description: List of patients
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Patient'
+
+    post:
+      summary: Create patient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatientInput'
+      responses:
+        '201':
+          description: Patient created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Patient'
+
+  /api/patients/{id}:
+    get:
+      summary: Get patient by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Patient found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Patient'
+
+    put:
+      summary: Update patient
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatientInput'
+      responses:
+        '200':
+          description: Patient updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Patient'
+
+    delete:
+      summary: Delete patient
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Patient deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+
+components:
+  schemas:
+    Patient:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        medical_id:
+          type: string
+          example: MED-001
+        first_name:
+          type: string
+          example: Ahmed
+        last_name:
+          type: string
+          example: Benali
+        date_of_birth:
+          type: string
+          example: "1985-03-15"
+        gender:
+          type: string
+          example: M
+        blood_type:
+          type: string
+          example: "A+"
+        phone:
+          type: string
+          example: "+212612345678"
+        email:
+          type: string
+          example: ahmed@email.com
+
+    PatientInput:
+      type: object
+      required:
+        - medical_id
+        - first_name
+        - last_name
+        - date_of_birth
+      properties:
+        medical_id:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        date_of_birth:
+          type: string
+        gender:
+          type: string
+        blood_type:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        address:
+          type: string

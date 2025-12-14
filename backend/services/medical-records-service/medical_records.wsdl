@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="MedicalRecordsService"
+             targetNamespace="http://healthcare.com/medical-records"
+             xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:tns="http://healthcare.com/medical-records"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+    <types>
+        <xsd:schema targetNamespace="http://healthcare.com/medical-records">
+            
+            <xsd:complexType name="MedicalRecord">
+                <xsd:sequence>
+                    <xsd:element name="id" type="xsd:int"/>
+                    <xsd:element name="patient_id" type="xsd:int"/>
+                    <xsd:element name="diagnosis" type="xsd:string"/>
+                    <xsd:element name="treatment" type="xsd:string"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <xsd:element name="GetRecordRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="patient_id" type="xsd:int"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="GetRecordResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="records" type="tns:MedicalRecord" minOccurs="0" maxOccurs="unbounded"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="AddDiagnosisRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="patient_id" type="xsd:int"/>
+                        <xsd:element name="diagnosis" type="xsd:string"/>
+                        <xsd:element name="treatment" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="AddDiagnosisResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+        </xsd:schema>
+    </types>
+
+    <message name="GetRecordRequest">
+        <part name="parameters" element="tns:GetRecordRequest"/>
+    </message>
+    <message name="GetRecordResponse">
+        <part name="parameters" element="tns:GetRecordResponse"/>
+    </message>
+    <message name="AddDiagnosisRequest">
+        <part name="parameters" element="tns:AddDiagnosisRequest"/>
+    </message>
+    <message name="AddDiagnosisResponse">
+        <part name="parameters" element="tns:AddDiagnosisResponse"/>
+    </message>
+
+    <portType name="MedicalRecordsPortType">
+        <operation name="GetMedicalRecord">
+            <input message="tns:GetRecordRequest"/>
+            <output message="tns:GetRecordResponse"/>
+        </operation>
+        <operation name="AddDiagnosis">
+            <input message="tns:AddDiagnosisRequest"/>
+            <output message="tns:AddDiagnosisResponse"/>
+        </operation>
+    </portType>
+
+    <binding name="MedicalRecordsBinding" type="tns:MedicalRecordsPortType">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <operation name="GetMedicalRecord">
+            <soap:operation soapAction="GetMedicalRecord"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+        <operation name="AddDiagnosis">
+            <soap:operation soapAction="AddDiagnosis"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+    </binding>
+
+    <service name="MedicalRecordsService">
+        <port name="MedicalRecordsPort" binding="tns:MedicalRecordsBinding">
+            <soap:address location="http://localhost:8002/"/>
+        </port>
+    </service>
+
+</definitions>

@@ -1,0 +1,169 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: healthcare-postgres
+    environment:
+      POSTGRES_DB: smart_healthcare_db
+      POSTGRES_USER: healthcare_user
+      POSTGRES_PASSWORD: healthcare_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U healthcare_user -d smart_healthcare_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - healthcare-network
+
+  # Patient Service (REST)
+  patient-service:
+    build:
+      context: ./backend
+      dockerfile: services/patient-service/Dockerfile
+    container_name: healthcare-patient-service
+    environment:
+      DATABASE_URL: postgresql://healthcare_user:healthcare_pass@postgres:5432/smart_healthcare_db
+      PORT: 8001
+      FLASK_ENV: development
+    ports:
+      - "8001:8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - healthcare-network
+    restart: unless-stopped
+
+  # Medical Records Service (SOAP)
+  medical-records-service:
+    build:
+      context: ./backend
+      dockerfile: services/medical-records-service/Dockerfile
+    container_name: healthcare-medical-records-service
+    environment:
+      DATABASE_URL: postgresql://healthcare_user:healthcare_pass@postgres:5432/smart_healthcare_db
+      PORT: 8002
+    ports:
+      - "8002:8002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - healthcare-network
+    restart: unless-stopped
+
+  # Appointment Service (GraphQL)
+  appointment-service:
+    build:
+      context: ./backend
+      dockerfile: services/appointment-service/Dockerfile
+    container_name: healthcare-appointment-service
+    environment:
+      DATABASE_URL: postgresql://healthcare_user:healthcare_pass@postgres:5432/smart_healthcare_db
+      PORT: 8003
+      FLASK_ENV: development
+    ports:
+      - "8003:8003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - healthcare-network
+    restart: unless-stopped
+
+  # Emergency Service (gRPC)
+  emergency-service:
+    build:
+      context: ./backend
+      dockerfile: services/emergency-service/Dockerfile
+    container_name: healthcare-emergency-service
+    environment:
+      DATABASE_URL: postgresql://healthcare_user:healthcare_pass@postgres:5432/smart_healthcare_db
+      PORT: 8004
+    ports:
+      - "8004:8004"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - healthcare-network
+    restart: unless-stopped
+
+  # Service Orchestrator
+  orchestrator:
+    build:
+      context: ./backend
+      dockerfile: orchestrator/Dockerfile
+    container_name: healthcare-orchestrator
+    environment:
+      PATIENT_SERVICE_URL: http://patient-service:8001
+      MEDICAL_RECORDS_SERVICE_URL: http://medical-records-service:8002
+      APPOINTMENT_SERVICE_URL: http://appointment-service:8003
+      EMERGENCY_SERVICE_URL: emergency-service:8004
+      PORT: 8005
+      FLASK_ENV: development
+    ports:
+      - "8005:8005"
+    depends_on:
+      - patient-service
+      - medical-records-service
+      - appointment-service
+      - emergency-service
+    networks:
+      - healthcare-network
+    restart: unless-stopped
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: ./backend
+      dockerfile: api-gateway/Dockerfile
+    container_name: healthcare-api-gateway
+    environment:
+      PATIENT_SERVICE_URL: http://patient-service:8001
+      MEDICAL_RECORDS_SERVICE_URL: http://medical-records-service:8002
+      APPOINTMENT_SERVICE_URL: http://appointment-service:8003
+      EMERGENCY_SERVICE_URL: emergency-service:8004
+      ORCHESTRATOR_URL: http://orchestrator:8005
+      PORT: 8000
+      FLASK_ENV: development
+      CORS_ORIGINS: http://localhost:3000
+    ports:
+      - "8000:8000"
+    depends_on:
+      - patient-service
+      - medical-records-service
+      - appointment-service
+      - emergency-service
+      - orchestrator
+    networks:
+      - healthcare-network
+    restart: unless-stopped
+
+  # Frontend (Next.js)
+  frontend:
+    build:
+      context: ./frontend/healthcare-client
+      dockerfile: Dockerfile
+    container_name: healthcare-frontend
+    environment:
+      NEXT_PUBLIC_API_GATEWAY_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api-gateway
+    networks:
+      - healthcare-network
+    restart: unless-stopped
+
+networks:
+  healthcare-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local

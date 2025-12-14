@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package emergency;
+
+// Emergency Alert Service - gRPC Protocol
+service EmergencyService {
+    rpc SendEmergencyAlert(EmergencyAlertRequest) returns (EmergencyAlertResponse);
+    rpc GetPatientAlerts(PatientAlertsRequest) returns (PatientAlertsResponse);
+    rpc UpdateAlertStatus(UpdateAlertStatusRequest) returns (EmergencyAlertResponse);
+}
+
+message EmergencyAlertRequest {
+    int32 patient_id = 1;
+    string alert_type = 2;
+    string severity = 3;
+    string location = 4;
+}
+
+message EmergencyAlertResponse {
+    bool success = 1;
+    string message = 2;
+    EmergencyAlert alert = 3;
+}
+
+message EmergencyAlert {
+    int32 id = 1;
+    int32 patient_id = 2;
+    string alert_type = 3;
+    string severity = 4;
+    string location = 5;
+    string status = 6;
+}
+
+message PatientAlertsRequest {
+    int32 patient_id = 1;
+}
+
+message PatientAlertsResponse {
+    bool success = 1;
+    repeated EmergencyAlert alerts = 2;
+}
+
+message UpdateAlertStatusRequest {
+    int32 alert_id = 1;
+    string new_status = 2;
+}
